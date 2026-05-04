@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Termo com Alpine</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+ 
+<div x-data="termo()">
+  <h2>Termo</h2>
+ 
+  <input type="text" x-model="palpite" maxlength="5"@input="palpite = palpite.toUpperCase().replace(/[^A-Z]/g, '').slice(0,5)">
+ 
+  <button @click="verificar()">Enviar</button>
+ 
+  <template x-for="linha in tentativas">
+    <p x-html="linha"></p>
+  </template>
+ 
+  <p x-text="mensagem"></p>
+</div>
+ 
+<script>
+function termo() {
+  return {
+    palavras: ["TERRA","LUGAR","MUNDO","TEMPO","FESTA","LIVRO","CARRO"],
+    palavraMisteriosa: "",
+    palpite: "",
+    tentativas: [],
+    rodada: 0,
+    mensagem: "",
+ 
+    init() {
+      this.palavraMisteriosa = this.palavras[Math.floor(Math.random() * this.palavras.length)];
+    },
+   
+    verificar() {
+      this.palpite = this.palpite.toUpperCase();
+ 
+      if (this.palpite.length !== 5) {
+        this.mensagem = "Digite exatamente 5 letras";
+        return;
+      }
+     
+      if (this.rodada >= 6) return;
+ 
+      if (this.palpite === this.palavraMisteriosa) {
+        this.tentativas.push('<span class="v">✔ Acertou!</span>');
+        this.mensagem = "Você ganhou!";
+        return;
+      }
+ 
+      let resultado = "";
+ 
+      for (let i = 0; i < 5; i++) {
+        if (this.palpite[i] === this.palavraMisteriosa[i]) {
+          resultado += '<span class="v">V</span> ';
+        } else if (this.palavraMisteriosa.includes(this.palpite[i])) {
+          resultado += '<span class="q">?</span> ';
+        } else {
+          resultado += '<span class="x">X</span> ';
+        }
+      }
+ 
+      this.tentativas.push(resultado);
+      this.rodada++;
+      this.palpite = "";
+ 
+      if (this.rodada === 6) {
+        this.mensagem = "Perdeu! Palavra: " + this.palavraMisteriosa;
+      }
+    }
+  }
+}
+</script>
+ 
+</body>
+</html>
